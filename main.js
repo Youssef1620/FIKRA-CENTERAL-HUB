@@ -45,10 +45,27 @@ const T = {
     passwordPlaceholder: "كلمة المرور",
     loginBtn: "تسجيل الدخول", loginHint: "استخدم اسم المستخدم أو الإيميل الكامل",
     navTeamChat: "دردشة الفريق", navApprovals: "الموافقات",
-    navClientProjects: "مشاريع العملاء", navTaskCenter: "مركز التاسكات",
+    navClientProjects: "مشاريع العملاء", navTaskCenter: "مركز التاسكات", navTerms: "بنود العمل",
     langToggle: "EN", logout: "تسجيل الخروج", member: "عضو",
     pageTeamChat: "دردشة الفريق", pageApprovals: "الموافقات",
-    pageClientProjects: "مشاريع العملاء", pageTaskCenter: "مركز التاسكات",
+    pageClientProjects: "مشاريع العملاء", pageTaskCenter: "مركز التاسكات", pageTerms: "بنود العمل",
+    termsHint: "عدّل البنود هنا — التغييرات تظهر مباشرة في صفحة البورتفوليو",
+    addTerm: "إضافة بند", saveTerms: "حفظ البنود",
+    pageTitleAr: "عنوان الصفحة (عربي)", pageTitleEn: "Page Title (EN)",
+    pageSubAr: "العنوان الفرعي (عربي)", pageSubEn: "Subtitle (EN)",
+    highlightTip: "نصيحة:", highlightTipText: 'حدّد النص بالماوس ثم استخدم أزرار التنسيق (غامق / هايلايت / خط تحت). زر الترجمة يملأ الحقل المقابل تلقائياً.',
+    termTitleAr: "عنوان البند (عربي)", termTitleEn: "Term Title (EN)",
+    termBodyAr: "محتوى البند (عربي)", termBodyEn: "Term Body (EN)",
+    moveUp: "↑", moveDown: "↓", deleteTerm: "حذف",
+    termsSaved: "تم حفظ البنود بنجاح", termsSaveError: "حصل خطأ أثناء الحفظ",
+    startWork: "ابدأ العمل", workingOn: "شغال عليه", alreadyJoined: "أنت بالفعل شغال على العميل ده",
+    filterByClient: "العملاء اللي شغال عليهم:", selectClient: "اختر العميل",
+    noClient: "— بدون عميل —", allClientsFilter: "الكل",
+    joinSuccess: "تم الانضمام للعميل", noJoinedClients: "مفيش عملاء مشترك فيهم — ادخل مشروع عميل واضغط ابدأ العمل",
+    finishClient: "انتهى", deleteClient: "مسح العميل",
+    confirmFinishClient: "هتنهي الشغل مع العميل ده وتتشال من قائمة شغلك؟",
+    confirmDeleteClient: "هتمسح العميل ده نهائي مع ملاحظاته وملفاته وشاته؟ مفيش رجوع.",
+    clientFinished: "تم إنهاء العميل", clientDeleted: "تم مسح العميل",
     online: "متصل", searchPlaceholder: "ابحث في السجل...", searchBtn: "بحث",
     messagePlaceholder: "اكتب رسالتك...", sendBtn: "إرسال",
     emptyChat: "لا توجد رسائل بعد", emptyApprovals: "لا توجد طلبات موافقة",
@@ -83,10 +100,27 @@ const T = {
     passwordPlaceholder: "Password",
     loginBtn: "Sign In", loginHint: "Use username or full email",
     navTeamChat: "Team Chat", navApprovals: "Approvals",
-    navClientProjects: "Client Projects", navTaskCenter: "Task Center",
+    navClientProjects: "Client Projects", navTaskCenter: "Task Center", navTerms: "Work Terms",
     langToggle: "ع", logout: "Logout", member: "Member",
     pageTeamChat: "Team Chat", pageApprovals: "Approvals",
-    pageClientProjects: "Client Projects", pageTaskCenter: "Task Center",
+    pageClientProjects: "Client Projects", pageTaskCenter: "Task Center", pageTerms: "Work Terms",
+    termsHint: "Edit terms here — changes appear live on the portfolio page",
+    addTerm: "Add Term", saveTerms: "Save Terms",
+    pageTitleAr: "Page Title (AR)", pageTitleEn: "Page Title (EN)",
+    pageSubAr: "Subtitle (AR)", pageSubEn: "Subtitle (EN)",
+    highlightTip: "Tip:", highlightTipText: 'Select text with the mouse, then use the toolbar (Bold / Highlight / Underline). The translate button fills the opposite field automatically.',
+    termTitleAr: "Term Title (AR)", termTitleEn: "Term Title (EN)",
+    termBodyAr: "Term Body (AR)", termBodyEn: "Term Body (EN)",
+    moveUp: "↑", moveDown: "↓", deleteTerm: "Delete",
+    termsSaved: "Terms saved successfully", termsSaveError: "Error while saving",
+    startWork: "Start work", workingOn: "Working on", alreadyJoined: "You already joined this client",
+    filterByClient: "Clients you're working on:", selectClient: "Select client",
+    noClient: "— No client —", allClientsFilter: "All",
+    joinSuccess: "Joined client", noJoinedClients: "No joined clients — open a client project and click Start work",
+    finishClient: "Finished", deleteClient: "Delete client",
+    confirmFinishClient: "End work with this client and remove them from your list?",
+    confirmDeleteClient: "Permanently delete this client with notes, files and chat? Cannot be undone.",
+    clientFinished: "Client finished", clientDeleted: "Client deleted",
     online: "Online", searchPlaceholder: "Search...", searchBtn: "Search",
     messagePlaceholder: "Type your message...", sendBtn: "Send",
     emptyChat: "No messages yet", emptyApprovals: "No approval requests",
@@ -128,6 +162,8 @@ let allChatMsgs = [];
 let allApprovals = [];
 let allClients = [];
 let allTasks = [];
+let selectedTaskClientFilter = 'all'; // 'all' | clientId
+let joinedClientIds = new Set(); // clients current user has joined
 let notifOk = false;
 let presenceUnsub = null;
 let presenceInterval = null;
@@ -339,7 +375,8 @@ function closeMobileSidebar() {
 // Navigation
 const pageKeys = {
   teamChat: 'pageTeamChat', approvals: 'pageApprovals',
-  clientProjects: 'pageClientProjects', taskCenter: 'pageTaskCenter'
+  clientProjects: 'pageClientProjects', taskCenter: 'pageTaskCenter',
+  termsEditor: 'pageTerms'
 };
 
 document.querySelectorAll('#navList li').forEach(li => {
@@ -460,10 +497,16 @@ function startListeners() {
       snap.forEach(d => allClients.push({ id: d.id, ...d.data() }));
       if (!$('clientDetail').classList.contains('hidden') && currentClientId) {
         const c = allClients.find(x => x.id === currentClientId);
-        if (c) updateClientDetailHeader(c);
+        if (c) {
+          updateClientDetailHeader(c);
+          renderClientFiles(c);
+        }
       } else {
         renderClients(allClients);
       }
+      // refresh task filters if task center is open
+      refreshJoinedSet();
+      renderClientChips();
       updateBadges();
     }));
 
@@ -665,7 +708,9 @@ function renderClients(list, q = '') {
   }
   el.innerHTML = items.map(c => `
     <div class="card" onclick="openClient('${c.id}')">
-      <div class="card-title">${escapeHtml(c.name)}</div>
+      <div class="card-title">${escapeHtml(c.name)}
+        ${isJoinedClient(c) ? '<span class="task-client-tag" style="margin-inline-start:8px">● ' + t().workingOn + '</span>' : ''}
+      </div>
       <div class="card-meta">
         ${deadlineBadge(c.deadline)}
         <span>${formatTime(c.createdAt)}</span>
@@ -695,13 +740,123 @@ window.openClient = function(id) {
   });
 };
 
+function isJoinedClient(c) {
+  if (!c || !user) return false;
+  const members = c.members || [];
+  return members.some(m => m.uid === user.uid);
+}
+
 function updateClientDetailHeader(c) {
   $('clientDetailName').textContent = c.name;
-  $('clientDetailDeadline').outerHTML = deadlineBadge(c.deadline).replace('deadline-badge', 'deadline-badge') || '<span id="clientDetailDeadline"></span>';
-  // re-bind id
-  const badge = $('clientDetailName').parentElement.querySelector('.deadline-badge');
-  if (badge) badge.id = 'clientDetailDeadline';
+  const deadlineHtml = deadlineBadge(c.deadline);
+  const existing = $('clientDetailDeadline');
+  if (existing) {
+    if (deadlineHtml) {
+      existing.outerHTML = deadlineHtml.replace('class="deadline-badge', 'id="clientDetailDeadline" class="deadline-badge');
+    } else {
+      existing.outerHTML = '<span id="clientDetailDeadline" class="deadline-badge"></span>';
+    }
+  }
+
+  const joined = isJoinedClient(c);
+  const joinBtn = $('joinClientBtn');
+  const joinedBadge = $('joinedBadge');
+  const finishBtn = $('finishClientBtn');
+  if (joinBtn && joinedBadge) {
+    if (joined) {
+      joinBtn.style.display = 'none';
+      joinedBadge.classList.remove('hidden');
+      if (finishBtn) finishBtn.style.display = '';
+    } else {
+      joinBtn.style.display = '';
+      joinedBadge.classList.add('hidden');
+      if (finishBtn) finishBtn.style.display = 'none';
+    }
+  }
 }
+
+// Join / Start work on a client
+$('joinClientBtn')?.addEventListener('click', async () => {
+  if (!currentClientId || !user) return;
+  const c = allClients.find(x => x.id === currentClientId);
+  if (!c) return;
+  if (isJoinedClient(c)) {
+    showToast(t().alreadyJoined, 'error');
+    return;
+  }
+  $('joinClientBtn').disabled = true;
+  try {
+    await db.collection('clients').doc(currentClientId).update({
+      members: firebase.firestore.FieldValue.arrayUnion({
+        uid: user.uid,
+        name: displayName,
+        joinedAt: Date.now()
+      })
+    });
+    showToast(t().joinSuccess, 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    $('joinClientBtn').disabled = false;
+  }
+});
+
+// Finish work with client (remove me from members only)
+$('finishClientBtn')?.addEventListener('click', async () => {
+  if (!currentClientId || !user) return;
+  if (!confirm(t().confirmFinishClient)) return;
+  const c = allClients.find(x => x.id === currentClientId);
+  if (!c) return;
+  const members = (c.members || []).filter(m => m.uid !== user.uid);
+  $('finishClientBtn').disabled = true;
+  try {
+    await db.collection('clients').doc(currentClientId).update({ members });
+    showToast(t().clientFinished, 'success');
+    // go back to list
+    currentClientId = null;
+    $('clientDetail').classList.add('hidden');
+    $('clientsList').classList.remove('hidden');
+    $('clientsToolbar').classList.remove('hidden');
+    renderClients(allClients);
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    $('finishClientBtn').disabled = false;
+  }
+});
+
+// Delete client entirely (and its chat subcollection best-effort)
+$('deleteClientBtn')?.addEventListener('click', async () => {
+  if (!currentClientId) return;
+  if (!confirm(t().confirmDeleteClient)) return;
+  const id = currentClientId;
+  $('deleteClientBtn').disabled = true;
+  try {
+    // delete chat messages if any
+    try {
+      const chatSnap = await db.collection('clientChats').doc(id).collection('messages').get();
+      const batch = db.batch();
+      let n = 0;
+      chatSnap.forEach(d => {
+        batch.delete(d.ref);
+        n++;
+      });
+      if (n > 0) await batch.commit();
+      await db.collection('clientChats').doc(id).delete().catch(() => {});
+    } catch (_) { /* ignore chat cleanup errors */ }
+
+    await db.collection('clients').doc(id).delete();
+    showToast(t().clientDeleted, 'success');
+    currentClientId = null;
+    $('clientDetail').classList.add('hidden');
+    $('clientsList').classList.remove('hidden');
+    $('clientsToolbar').classList.remove('hidden');
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    $('deleteClientBtn').disabled = false;
+  }
+});
 
 $('backToClients').addEventListener('click', () => {
   currentClientId = null;
@@ -800,7 +955,7 @@ $('submitClient').addEventListener('click', async () => {
   const deadline = $('clientDeadlineInput').value;
   if (!name) return;
   await db.collection('clients').add({
-    name, deadline: deadline || null, notes: '', files: [],
+    name, deadline: deadline || null, notes: '', files: [], members: [],
     createdBy: displayName, uid: user.uid,
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
@@ -812,18 +967,68 @@ $('submitClient').addEventListener('click', async () => {
 $('clientSearchBtn').addEventListener('click', () => renderClients(allClients, $('clientSearchInput').value.trim()));
 
 // ---------- Tasks ----------
+function getJoinedClients() {
+  if (!user) return [];
+  return allClients.filter(c => isJoinedClient(c));
+}
+
+function refreshJoinedSet() {
+  joinedClientIds = new Set(getJoinedClients().map(c => c.id));
+}
+
+function renderClientChips() {
+  const bar = $('clientChips');
+  if (!bar) return;
+  const joined = getJoinedClients();
+  const tr = t();
+  if (!joined.length) {
+    bar.innerHTML = `<span class="no-joined-hint">${tr.noJoinedClients}</span>`;
+    return;
+  }
+  bar.innerHTML =
+    `<button type="button" class="client-chip ${selectedTaskClientFilter === 'all' ? 'active' : ''}" onclick="setTaskClientFilter('all')">${tr.allClientsFilter}</button>` +
+    joined.map(c => `
+      <button type="button" class="client-chip ${selectedTaskClientFilter === c.id ? 'active' : ''}"
+        onclick="setTaskClientFilter('${c.id}')">
+        <span class="chip-dot"></span>${escapeHtml(c.name)}
+      </button>
+    `).join('');
+}
+
+window.setTaskClientFilter = function(id) {
+  selectedTaskClientFilter = id;
+  renderClientChips();
+  renderTasks($('taskSearchInput')?.value?.trim() || '');
+};
+
 function renderTasks(q = '') {
+  refreshJoinedSet();
+  renderClientChips();
+
   let items = allTasks;
   if (q) {
     const ql = q.toLowerCase();
     items = items.filter(tk =>
       (tk.title||'').toLowerCase().includes(ql) ||
       (tk.desc||'').toLowerCase().includes(ql) ||
-      (tk.assignee||'').toLowerCase().includes(ql)
+      (tk.assignee||'').toLowerCase().includes(ql) ||
+      (tk.clientName||'').toLowerCase().includes(ql)
     );
   }
+
+  // My tasks: assigned to me, not done
   const my = items.filter(tk => tk.assigneeUid === user.uid && tk.status !== 'done');
-  const all = items.filter(tk => tk.status !== 'done');
+
+  // All tasks: not done, filtered by selected client if any
+  let all = items.filter(tk => tk.status !== 'done');
+  if (selectedTaskClientFilter !== 'all') {
+    all = all.filter(tk => tk.clientId === selectedTaskClientFilter);
+  } else {
+    // When "All", still only show tasks for joined clients OR tasks with no client
+    // OR show everything - user asked to see clients they joined. Showing all tasks is fine with chips.
+    // Filter to: tasks linked to joined clients + unassigned-client tasks
+    all = all.filter(tk => !tk.clientId || joinedClientIds.has(tk.clientId));
+  }
 
   $('myTasksList').innerHTML = my.length ? my.map(taskCard).join('') :
     `<div class="empty-state"><p>${t().emptyTasks}</p></div>`;
@@ -839,6 +1044,7 @@ function taskCard(tk) {
       <div class="task-item-title">${escapeHtml(tk.title)}</div>
       <div class="task-item-desc">${escapeHtml(tk.desc||'')}</div>
       <div class="card-meta">
+        ${tk.clientName ? `<span class="task-client-tag">📁 ${escapeHtml(tk.clientName)}</span>` : ''}
         ${tk.assignee ? `<span>👤 ${escapeHtml(tk.assignee)}</span>` : ''}
         <span>${formatTime(tk.createdAt)}</span>
       </div>
@@ -862,21 +1068,42 @@ window.doneTask = async function(id) {
   showToast(t().msgSent, 'success');
 };
 
-$('addTaskBtn').addEventListener('click', () => $('taskModal').classList.remove('hidden'));
+function populateTaskClientSelect() {
+  const sel = $('taskClientSelect');
+  if (!sel) return;
+  const joined = getJoinedClients();
+  const tr = t();
+  sel.innerHTML = `<option value="">${tr.noClient}</option>` +
+    joined.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  // pre-select filter if a client chip is active
+  if (selectedTaskClientFilter !== 'all') {
+    sel.value = selectedTaskClientFilter;
+  }
+}
+
+$('addTaskBtn').addEventListener('click', () => {
+  populateTaskClientSelect();
+  $('taskModal').classList.remove('hidden');
+});
 $('cancelTask').addEventListener('click', () => $('taskModal').classList.add('hidden'));
 $('submitTask').addEventListener('click', async () => {
   const title = $('taskTitleInput').value.trim();
   const desc = $('taskDescInput').value.trim();
   if (!title) return;
+  const clientId = $('taskClientSelect')?.value || '';
+  const client = clientId ? allClients.find(c => c.id === clientId) : null;
   await db.collection('tasks').add({
     title, desc, status: 'open',
     assignee: null, assigneeUid: null,
+    clientId: clientId || null,
+    clientName: client ? client.name : null,
     createdBy: displayName, uid: user.uid,
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
   $('taskModal').classList.add('hidden');
   $('taskTitleInput').value = '';
   $('taskDescInput').value = '';
+  if ($('taskClientSelect')) $('taskClientSelect').value = '';
   showToast(t().msgSent, 'success');
 });
 $('taskSearchBtn').addEventListener('click', () => renderTasks($('taskSearchInput').value.trim()));
@@ -1045,6 +1272,439 @@ document.getElementById('clearAllTasksBtn')?.addEventListener('click', async () 
     showToast(t().deleted, 'success');
   } catch (e) { showToast(e.message, 'error'); }
 });
+
+// ---------- Terms Editor ----------
+let termsState = {
+  pageTitle_ar: '',
+  pageTitle_en: '',
+  pageSub_ar: '',
+  pageSub_en: '',
+  footer_ar: 'FIKRA Creative Digital Studio · جميع الحقوق محفوظة',
+  footer_en: 'FIKRA Creative Digital Studio · All rights reserved',
+  terms: []
+};
+
+const DEFAULT_TERMS = [
+  {
+    title_ar: "التواصل والدعم أثناء العمل",
+    title_en: "Communication & Support During Work",
+    body_ar: `بتشتغل مباشرة مع <strong>الليدر</strong>، بيتواصل معاك، بيظبط معاك الحاجة، بيعدلها، ويقولك على كل تفصيلة. بيفضل متواصل معاك على مدار فترة الشغل كلها.
+          في الخلفية، باقي التيم بيشتغل على التعديلات. هتشوف الحاجة وهي بتتعدل قدامك.
+          <br><br>
+          التواصل يتم عن طريق <span class="highlight">Discord</span> أو <span class="highlight">WhatsApp</span> — حسب اللي تحبه.`,
+    body_en: `You work directly with the <strong>leader</strong>. He communicates with you, adjusts everything, makes edits, and keeps you informed on every detail. He stays in touch throughout the entire project period.
+          In the background, the rest of the team works on the modifications. You get to see the work being updated live.
+          <br><br>
+          Communication happens via <span class="highlight">Discord</span> or <span class="highlight">WhatsApp</span> — whichever you prefer.`
+  },
+  {
+    title_ar: "ضمان السنة والصيانة",
+    title_en: "One-Year Warranty & Maintenance",
+    body_ar: `بعد التسليم، معاك <strong>سنة كاملة</strong> أي صيانة أو تعديل (إضافة أو حذف) بيكون <span class="highlight">بنص السعر</span>.
+          بعد انتهاء السنة، بترجع الأسعار للسعر الكامل من أول وجديد.
+          <br><br>
+          لو عملت معانا أكتر من <strong>٣–٤ تعديلات</strong> خلال السنة، بنمدد معاك <span class="highlight">سنة زيادة</span> بنفس الخصومات.`,
+    body_en: `After delivery, you get a full <strong>one year</strong> of any maintenance or modifications (additions or removals) at <span class="highlight">half price</span>.
+          After the year ends, prices return to the full rate.
+          <br><br>
+          If you request more than <strong>3–4 modifications</strong> during the year, we extend your discount period by an <span class="highlight">extra year</span>.`
+  },
+  {
+    title_ar: "إحالة صديق — خصم ٥٠٪",
+    title_en: "Refer a Friend — 50% Off",
+    body_ar: `لو جبت حد من زمايلك أو معارفك يشتغل معانا، <strong>أنت والشخص اللي جبته</strong> بتاخدوا <span class="highlight">خصم ٥٠٪</span> على أول مشروع.
+          <br><br>
+          الخصم ده بيتراكم مع الخصومات التانية، فممكن يوصل لـ <span class="highlight">حوالي ٧٥٪ إجمالي</span>.
+          الخصم ده ساري خلال فترة السنة فقط. حتى لو جبت أكتر من شخص، الخصم الأقصى بيفضل ٧٥٪.`,
+    body_en: `If you bring a friend or acquaintance to work with us, <strong>both you and the person you referred</strong> get a <span class="highlight">50% discount</span> on the first project.
+          <br><br>
+          This stacks with other discounts and can reach approximately <span class="highlight">75% total</span>.
+          The referral discount is valid only during the one-year period. Even with multiple referrals, the maximum discount remains 75%.`
+  },
+  {
+    title_ar: "الاستلام النهائي والمسؤولية",
+    title_en: "Final Acceptance & Responsibility",
+    body_ar: `بمجرد ما تستلم الشغل وتوافق عليه، <strong>مفيش رجوع</strong> — الشغل بقى بتاعك.
+          هتفضل معانا طول فترة الدعم، وهتشوف التطورات بنفسك.
+          <br><br>
+          المواقع المتوسطة عادةً بتخلص في <span class="highlight">يوم أو يومين</span>، والمشاريع الكبيرة أقصى حاجة <span class="highlight">أسبوع ونص</span> حسب ضغط الشغل. بتاخد رقم دور وهنقولك فاضل كام.
+          <br><br>
+          <strong>مهم:</strong> إحنا مش مسؤولين عن أي تعديلات بتعملها أنت بنفسك بعد ما نفتح لك صلاحيات الأدمن. أي مشكلة تحصل بعد كده هتحتاج تدفع عشان نصلحها (وبتطبق عليها خصم الـ ٥٠٪ طالما لسه جوه السنة).`,
+    body_en: `Once you receive and accept the work, <strong>there is no return</strong> — the work is yours.
+          You stay with us throughout the support period and can see the progress yourself.
+          <br><br>
+          Medium websites usually take <span class="highlight">1–2 days</span>. Large projects take up to <span class="highlight">1.5 weeks</span> depending on workload. You receive a queue number and we keep you updated.
+          <br><br>
+          <strong>Important:</strong> We are not responsible for any changes you make yourself after we grant you admin access. Any issues that occur afterward will require paid fixes (still at 50% discount if within the one-year period).`
+  }
+];
+
+async function loadTermsEditor() {
+  try {
+    const doc = await db.collection('content').doc('terms').get();
+    if (doc.exists && doc.data().terms?.length) {
+      termsState = { ...termsState, ...doc.data() };
+    } else {
+      termsState.terms = JSON.parse(JSON.stringify(DEFAULT_TERMS));
+      termsState.pageTitle_ar = "بنود وأساسيات العمل مع تيم فكرة";
+      termsState.pageTitle_en = "Terms & Basics of Working with Fikra Team";
+      termsState.pageSub_ar = "الشروط والأحكام الأساسية للتعاون معنا";
+      termsState.pageSub_en = "Core terms and conditions for collaborating with us";
+    }
+  } catch (e) {
+    console.warn(e);
+    termsState.terms = JSON.parse(JSON.stringify(DEFAULT_TERMS));
+  }
+  $('termsPageTitleAr').value = termsState.pageTitle_ar || '';
+  $('termsPageTitleEn').value = termsState.pageTitle_en || '';
+  $('termsPageSubAr').value = termsState.pageSub_ar || '';
+  $('termsPageSubEn').value = termsState.pageSub_en || '';
+  renderTermsEditor();
+}
+
+// ---- Translation (MyMemory – free, no API key) ----
+async function translateText(text, langpair) {
+  if (!text || !text.trim()) return '';
+  // Strip HTML for translation quality, then we only use for plain fields or re-apply carefully
+  const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!plain) return '';
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(plain)}&langpair=${langpair}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Translation request failed');
+  const data = await res.json();
+  if (data.responseStatus !== 200 && data.responseStatus !== '200') {
+    throw new Error(data.responseDetails || 'Translation failed');
+  }
+  return (data.responseData?.translatedText || '').trim();
+}
+
+window.translateField = async function(fromId, toId, langpair) {
+  const from = $(fromId);
+  const to = $(toId);
+  if (!from || !to) return;
+  const text = from.value || from.innerText || '';
+  if (!text.trim()) {
+    showToast(lang === 'ar' ? 'اكتب نص أولاً' : 'Write text first', 'error');
+    return;
+  }
+  const btn = event?.currentTarget;
+  if (btn) btn.disabled = true;
+  try {
+    const translated = await translateText(text, langpair);
+    if (to.tagName === 'INPUT' || to.tagName === 'TEXTAREA') {
+      to.value = translated;
+    } else {
+      to.innerText = translated;
+    }
+    // sync state for page meta
+    if (fromId === 'termsPageTitleAr') termsState.pageTitle_ar = from.value;
+    if (fromId === 'termsPageTitleEn') termsState.pageTitle_en = from.value;
+    if (toId === 'termsPageTitleAr') termsState.pageTitle_ar = translated;
+    if (toId === 'termsPageTitleEn') termsState.pageTitle_en = translated;
+    if (fromId === 'termsPageSubAr') termsState.pageSub_ar = from.value;
+    if (fromId === 'termsPageSubEn') termsState.pageSub_en = from.value;
+    if (toId === 'termsPageSubAr') termsState.pageSub_ar = translated;
+    if (toId === 'termsPageSubEn') termsState.pageSub_en = translated;
+    showToast(lang === 'ar' ? 'تمت الترجمة' : 'Translated', 'success');
+  } catch (e) {
+    showToast((lang === 'ar' ? 'فشلت الترجمة: ' : 'Translation failed: ') + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.translateTermBody = async function(idx, fromLang) {
+  const fromField = fromLang === 'ar' ? 'body_ar' : 'body_en';
+  const toField = fromLang === 'ar' ? 'body_en' : 'body_ar';
+  const langpair = fromLang === 'ar' ? 'ar|en' : 'en|ar';
+  const editor = document.getElementById(`rte-${idx}-${fromLang}`);
+  const target = document.getElementById(`rte-${idx}-${fromLang === 'ar' ? 'en' : 'ar'}`);
+  if (!editor || !target) return;
+  const html = editor.innerHTML;
+  const plain = editor.innerText || '';
+  if (!plain.trim()) {
+    showToast(lang === 'ar' ? 'اكتب نص أولاً' : 'Write text first', 'error');
+    return;
+  }
+  const btn = event?.currentTarget;
+  if (btn) btn.disabled = true;
+  try {
+    const translated = await translateText(plain, langpair);
+    // Put plain translated text; user can re-apply formatting
+    target.innerText = translated;
+    if (termsState.terms[idx]) {
+      termsState.terms[idx][fromField] = cleanRteHtml(html);
+      termsState.terms[idx][toField] = translated;
+    }
+    showToast(lang === 'ar' ? 'تمت الترجمة' : 'Translated', 'success');
+  } catch (e) {
+    showToast((lang === 'ar' ? 'فشلت الترجمة: ' : 'Translation failed: ') + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.translateTermTitle = async function(idx, fromLang) {
+  const fromField = fromLang === 'ar' ? 'title_ar' : 'title_en';
+  const toField = fromLang === 'ar' ? 'title_en' : 'title_ar';
+  const langpair = fromLang === 'ar' ? 'ar|en' : 'en|ar';
+  const input = document.getElementById(`title-${idx}-${fromLang}`);
+  const target = document.getElementById(`title-${idx}-${fromLang === 'ar' ? 'en' : 'ar'}`);
+  if (!input || !target) return;
+  const text = input.value;
+  if (!text.trim()) {
+    showToast(lang === 'ar' ? 'اكتب عنوان أولاً' : 'Write a title first', 'error');
+    return;
+  }
+  const btn = event?.currentTarget;
+  if (btn) btn.disabled = true;
+  try {
+    const translated = await translateText(text, langpair);
+    target.value = translated;
+    if (termsState.terms[idx]) {
+      termsState.terms[idx][fromField] = text;
+      termsState.terms[idx][toField] = translated;
+    }
+    showToast(lang === 'ar' ? 'تمت الترجمة' : 'Translated', 'success');
+  } catch (e) {
+    showToast((lang === 'ar' ? 'فشلت الترجمة: ' : 'Translation failed: ') + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+// ---- Rich text helpers ----
+function cleanRteHtml(html) {
+  // Normalize: keep only allowed tags
+  const div = document.createElement('div');
+  div.innerHTML = html || '';
+  // Convert <b> to <strong>, <i> ignored, keep u, span.highlight, br, strong
+  div.querySelectorAll('b').forEach(el => {
+    const s = document.createElement('strong');
+    s.innerHTML = el.innerHTML;
+    el.replaceWith(s);
+  });
+  // Remove empty spans without class
+  div.querySelectorAll('span').forEach(el => {
+    if (!el.classList.contains('highlight') && !el.style.color) {
+      el.replaceWith(...el.childNodes);
+    }
+  });
+  return div.innerHTML
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\n/g, '')
+    .trim();
+}
+
+window.rteCmd = function(editorId, cmd) {
+  const editor = document.getElementById(editorId);
+  if (!editor) return;
+  editor.focus();
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return;
+
+  if (cmd === 'bold') {
+    document.execCommand('bold', false, null);
+  } else if (cmd === 'underline') {
+    document.execCommand('underline', false, null);
+  } else if (cmd === 'highlight') {
+    // Wrap selection in span.highlight
+    const range = sel.getRangeAt(0);
+    if (range.collapsed) return;
+    const span = document.createElement('span');
+    span.className = 'highlight';
+    try {
+      range.surroundContents(span);
+    } catch {
+      // complex selection – fallback
+      document.execCommand('foreColor', false, '#a855f7');
+    }
+  } else if (cmd === 'removeFormat') {
+    document.execCommand('removeFormat', false, null);
+    // also strip highlight spans in selection
+    const range = sel.getRangeAt(0);
+    const container = range.commonAncestorContainer.nodeType === 3
+      ? range.commonAncestorContainer.parentElement
+      : range.commonAncestorContainer;
+    if (container) {
+      container.querySelectorAll?.('span.highlight')?.forEach(s => {
+        if (sel.containsNode(s, true)) s.replaceWith(...s.childNodes);
+      });
+    }
+  }
+  // sync after command
+  const m = editorId.match(/rte-(\d+)-(ar|en)/);
+  if (m) {
+    const idx = +m[1];
+    const field = m[2] === 'ar' ? 'body_ar' : 'body_en';
+    if (termsState.terms[idx]) {
+      termsState.terms[idx][field] = cleanRteHtml(editor.innerHTML);
+    }
+  }
+};
+
+function syncRteFromDom() {
+  document.querySelectorAll('[id^="rte-"]').forEach(ed => {
+    const m = ed.id.match(/rte-(\d+)-(ar|en)/);
+    if (!m) return;
+    const idx = +m[1];
+    const field = m[2] === 'ar' ? 'body_ar' : 'body_en';
+    if (termsState.terms[idx]) {
+      termsState.terms[idx][field] = cleanRteHtml(ed.innerHTML);
+    }
+  });
+  document.querySelectorAll('[id^="title-"]').forEach(inp => {
+    const m = inp.id.match(/title-(\d+)-(ar|en)/);
+    if (!m) return;
+    const idx = +m[1];
+    const field = m[2] === 'ar' ? 'title_ar' : 'title_en';
+    if (termsState.terms[idx]) termsState.terms[idx][field] = inp.value;
+  });
+}
+
+function renderTermsEditor() {
+  const list = $('termsEditorList');
+  if (!list) return;
+  const tr = t();
+  list.innerHTML = termsState.terms.map((term, i) => `
+    <div class="term-editor-card" data-idx="${i}">
+      <div class="term-ed-header">
+        <div class="term-ed-num">${i + 1}</div>
+        <div class="term-ed-actions">
+          <button type="button" onclick="moveTerm(${i}, -1)" title="${tr.moveUp}">↑</button>
+          <button type="button" onclick="moveTerm(${i}, 1)" title="${tr.moveDown}">↓</button>
+          <button type="button" class="del-term-btn" onclick="deleteTerm(${i})">${tr.deleteTerm}</button>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <div class="rte-label-row">
+            <label>${tr.termTitleAr}</label>
+            <button type="button" class="btn-translate" onclick="translateTermTitle(${i},'ar')">EN ↗</button>
+          </div>
+          <input type="text" id="title-${i}-ar" value="${escapeHtml(term.title_ar || '')}"
+            onchange="updateTermField(${i},'title_ar',this.value)">
+        </div>
+        <div class="field">
+          <div class="rte-label-row">
+            <label>${tr.termTitleEn}</label>
+            <button type="button" class="btn-translate" onclick="translateTermTitle(${i},'en')">عر ↗</button>
+          </div>
+          <input type="text" id="title-${i}-en" value="${escapeHtml(term.title_en || '')}"
+            onchange="updateTermField(${i},'title_en',this.value)">
+        </div>
+        <div class="field full">
+          <div class="rte-label-row">
+            <label>${tr.termBodyAr}</label>
+            <button type="button" class="btn-translate" onclick="translateTermBody(${i},'ar')">EN ↗</button>
+          </div>
+          <div class="rte-wrap">
+            <div class="rte-toolbar">
+              <button type="button" onclick="rteCmd('rte-${i}-ar','bold')" title="Bold"><b>B</b></button>
+              <button type="button" onclick="rteCmd('rte-${i}-ar','highlight')" title="Highlight">✦</button>
+              <button type="button" onclick="rteCmd('rte-${i}-ar','underline')" title="Underline"><u>U</u></button>
+              <span class="sep"></span>
+              <button type="button" onclick="rteCmd('rte-${i}-ar','removeFormat')" title="Clear">✕</button>
+            </div>
+            <div class="rte-editor" id="rte-${i}-ar" contenteditable="true"
+              oninput="updateTermField(${i},'body_ar',cleanRteHtml(this.innerHTML))"
+              onblur="updateTermField(${i},'body_ar',cleanRteHtml(this.innerHTML))"></div>
+          </div>
+        </div>
+        <div class="field full">
+          <div class="rte-label-row">
+            <label>${tr.termBodyEn}</label>
+            <button type="button" class="btn-translate" onclick="translateTermBody(${i},'en')">عر ↗</button>
+          </div>
+          <div class="rte-wrap">
+            <div class="rte-toolbar">
+              <button type="button" onclick="rteCmd('rte-${i}-en','bold')" title="Bold"><b>B</b></button>
+              <button type="button" onclick="rteCmd('rte-${i}-en','highlight')" title="Highlight">✦</button>
+              <button type="button" onclick="rteCmd('rte-${i}-en','underline')" title="Underline"><u>U</u></button>
+              <span class="sep"></span>
+              <button type="button" onclick="rteCmd('rte-${i}-en','removeFormat')" title="Clear">✕</button>
+            </div>
+            <div class="rte-editor" id="rte-${i}-en" contenteditable="true"
+              oninput="updateTermField(${i},'body_en',cleanRteHtml(this.innerHTML))"
+              onblur="updateTermField(${i},'body_en',cleanRteHtml(this.innerHTML))"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Set HTML content after render (safe)
+  termsState.terms.forEach((term, i) => {
+    const ar = document.getElementById(`rte-${i}-ar`);
+    const en = document.getElementById(`rte-${i}-en`);
+    if (ar) ar.innerHTML = term.body_ar || '';
+    if (en) en.innerHTML = term.body_en || '';
+  });
+}
+
+window.updateTermField = function(idx, field, value) {
+  if (termsState.terms[idx]) termsState.terms[idx][field] = value;
+};
+
+window.moveTerm = function(idx, dir) {
+  syncRteFromDom();
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= termsState.terms.length) return;
+  const tmp = termsState.terms[idx];
+  termsState.terms[idx] = termsState.terms[newIdx];
+  termsState.terms[newIdx] = tmp;
+  renderTermsEditor();
+};
+
+window.deleteTerm = function(idx) {
+  if (!confirm(t().deleteTerm + '?')) return;
+  syncRteFromDom();
+  termsState.terms.splice(idx, 1);
+  renderTermsEditor();
+};
+
+$('addTermBtn')?.addEventListener('click', () => {
+  syncRteFromDom();
+  termsState.terms.push({
+    title_ar: '', title_en: '',
+    body_ar: '', body_en: ''
+  });
+  renderTermsEditor();
+  const list = $('termsEditorList');
+  if (list) list.scrollTop = list.scrollHeight;
+});
+
+$('saveTermsBtn')?.addEventListener('click', async () => {
+  syncRteFromDom();
+  termsState.pageTitle_ar = $('termsPageTitleAr').value.trim();
+  termsState.pageTitle_en = $('termsPageTitleEn').value.trim();
+  termsState.pageSub_ar = $('termsPageSubAr').value.trim();
+  termsState.pageSub_en = $('termsPageSubEn').value.trim();
+  termsState.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+  termsState.updatedBy = displayName;
+
+  $('saveTermsBtn').disabled = true;
+  try {
+    await db.collection('content').doc('terms').set(termsState);
+    showToast(t().termsSaved, 'success');
+  } catch (e) {
+    showToast(t().termsSaveError + ': ' + e.message, 'error');
+  } finally {
+    $('saveTermsBtn').disabled = false;
+  }
+});
+
+// Load terms when navigating to the page
+document.querySelectorAll('#navList li').forEach(li => {
+  li.addEventListener('click', () => {
+    if (li.getAttribute('data-page') === 'termsEditor') {
+      loadTermsEditor();
+    }
+  });
+});
+
+// Expose cleanRteHtml for inline handlers
+window.cleanRteHtml = cleanRteHtml;
 
 // ---------- Notifications ----------
 function requestNotif() {

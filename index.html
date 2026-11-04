@@ -50,6 +50,7 @@
                     <li data-page="approvals" data-icon="✅"><span data-i18n="navApprovals">الموافقات</span><span class="nav-badge hidden" data-badge="approvals"></span></li>
                     <li data-page="clientProjects" data-icon="📁"><span data-i18n="navClientProjects">مشاريع العملاء</span><span class="nav-badge hidden" data-badge="clientProjects"></span></li>
                     <li data-page="taskCenter" data-icon="📋"><span data-i18n="navTaskCenter">مركز التاسكات</span><span class="nav-badge hidden" data-badge="taskCenter"></span></li>
+                    <li data-page="termsEditor" data-icon="📜"><span data-i18n="navTerms">بنود العمل</span></li>
                 </ul>
             </nav>
 
@@ -142,6 +143,12 @@
                             <button class="btn-ghost" id="backToClients">← <span data-i18n="back">رجوع</span></button>
                             <h2 id="clientDetailName">—</h2>
                             <span id="clientDetailDeadline" class="deadline-badge"></span>
+                            <button class="btn-accent" id="joinClientBtn" style="display:none">
+                                <span data-i18n="startWork">ابدأ العمل</span>
+                            </button>
+                            <span id="joinedBadge" class="joined-badge hidden" data-i18n="workingOn">شغال عليه</span>
+                            <button class="btn-danger" id="finishClientBtn" style="display:none" data-i18n="finishClient">انتهى</button>
+                            <button class="btn-danger-outline" id="deleteClientBtn" data-i18n="deleteClient">مسح العميل</button>
                         </div>
                         <div class="detail-tabs">
                             <button class="tab active" data-tab="notes" data-i18n="tabNotes">ملاحظات</button>
@@ -185,6 +192,10 @@
                         <button class="btn-danger" id="clearDoneTasksBtn" data-i18n="clearDone">مسح المكتمل</button>
                         <button class="btn-danger-outline" id="clearAllTasksBtn" data-i18n="clearAllTasks">مسح الكل</button>
                     </div>
+                    <div class="client-filter-bar" id="clientFilterBar">
+                        <span class="filter-label" data-i18n="filterByClient">العملاء اللي شغال عليهم:</span>
+                        <div class="client-chips" id="clientChips"></div>
+                    </div>
                     <div class="task-layout">
                         <div class="task-col">
                             <h3 data-i18n="myTasks">تاسكاتي</h3>
@@ -203,6 +214,55 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- TERMS EDITOR -->
+                <div id="page-termsEditor" class="page-section">
+                    <div class="toolbar">
+                        <p class="terms-hint" data-i18n="termsHint">عدّل البنود هنا — التغييرات تظهر مباشرة في صفحة البورتفوليو</p>
+                        <button class="btn-accent" id="addTermBtn">
+                            <span>+</span> <span data-i18n="addTerm">إضافة بند</span>
+                        </button>
+                        <button class="btn-primary" id="saveTermsBtn" data-i18n="saveTerms">حفظ البنود</button>
+                    </div>
+
+                    <div class="terms-editor-meta">
+                        <div class="input-group">
+                            <label data-i18n="pageTitleAr">عنوان الصفحة (عربي)</label>
+                            <div class="field-with-action">
+                                <input type="text" id="termsPageTitleAr" placeholder="بنود وأساسيات العمل...">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleAr','termsPageTitleEn','ar|en')" title="ترجمة للإنجليزي">EN ↗</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label data-i18n="pageTitleEn">Page Title (EN)</label>
+                            <div class="field-with-action">
+                                <input type="text" id="termsPageTitleEn" placeholder="Terms & Basics...">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleEn','termsPageTitleAr','en|ar')" title="ترجمة للعربي">عر ↗</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label data-i18n="pageSubAr">العنوان الفرعي (عربي)</label>
+                            <div class="field-with-action">
+                                <input type="text" id="termsPageSubAr">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubAr','termsPageSubEn','ar|en')" title="ترجمة للإنجليزي">EN ↗</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label data-i18n="pageSubEn">Subtitle (EN)</label>
+                            <div class="field-with-action">
+                                <input type="text" id="termsPageSubEn">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubEn','termsPageSubAr','en|ar')" title="ترجمة للعربي">عر ↗</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="termsEditorList" class="terms-editor-list"></div>
+
+                    <p class="terms-tip">
+                        <strong data-i18n="highlightTip">نصيحة:</strong>
+                        <span data-i18n="highlightTipText">حدّد النص بالماوس ثم استخدم أزرار التنسيق (غامق / هايلايت / خط تحت). زر الترجمة يملأ الحقل المقابل تلقائياً.</span>
+                    </p>
                 </div>
 
             </section>
@@ -240,6 +300,10 @@
             <h3 data-i18n="addTask">إضافة تاسك</h3>
             <input type="text" id="taskTitleInput" data-i18n-placeholder="taskTitlePlaceholder" placeholder="عنوان التاسك">
             <textarea id="taskDescInput" rows="3" data-i18n-placeholder="descPlaceholder" placeholder="الوصف..."></textarea>
+            <label class="field-label" data-i18n="selectClient">اختر العميل</label>
+            <select id="taskClientSelect" class="task-client-select">
+                <option value="" data-i18n="noClient">— بدون عميل —</option>
+            </select>
             <div class="modal-actions">
                 <button class="btn-ghost" id="cancelTask" data-i18n="cancel">إلغاء</button>
                 <button class="btn-primary" id="submitTask" data-i18n="submit">إضافة</button>
