@@ -1692,3 +1692,48 @@ nav ul li { position: relative; }
     color: var(--text-muted);
     padding: 8px 4px;
 }
+
+/* Task Detail Modal */
+.task-detail-box { max-width: 520px; }
+.task-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.task-detail-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  flex: 1;
+}
+.task-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.task-detail-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin-bottom: 20px;
+  min-height: 40px;
+  color: var(--text-main);
+}
+.task-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.file-item .msg-del {
+  margin-inline-start: auto;
+  opacity: 0.5;
+}
+.file-item .msg-del:hover { opacity: 1; }

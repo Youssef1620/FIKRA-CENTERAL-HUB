@@ -16,23 +16,35 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Cloudinary (unsigned preset)
-const CLOUDINARY_CLOUD = 'trtvqlc';
-const CLOUDINARY_PRESET = 'fikra_uploads';
-const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`;
+// ========== CLOUDINARY CONFIG (Unsigned - الحساب الجديد) ==========
+const CLOUDINARY_CLOUD = 'dxftijp3';
+const CLOUDINARY_PRESET = 'unsigned';
 
 async function uploadToCloudinary(file) {
-  const form = new FormData();
-  form.append('file', file);
-  form.append('upload_preset', CLOUDINARY_PRESET);
-  form.append('folder', 'fikra-hub');
-  const res = await fetch(CLOUDINARY_URL, { method: 'POST', body: form });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error?.message || 'Cloudinary upload failed');
-  }
+  if (!file) throw new Error('لم يتم اختيار ملف');
+
+  const resourceType = file.type.startsWith('image/') ? 'image'
+    : file.type.startsWith('video/') ? 'video' : 'raw';
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${resourceType}/upload`;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_PRESET);
+  formData.append('folder', 'fikra-hub');
+
+  const res = await fetch(url, { method: 'POST', body: formData });
   const data = await res.json();
-  return { url: data.secure_url, name: file.name, publicId: data.public_id };
+
+  if (!res.ok) {
+    console.error('Cloudinary Response:', data);
+    throw new Error(data.error?.message || 'فشل الرفع');
+  }
+
+  return {
+    url: data.secure_url,
+    name: file.name,
+    publicId: data.public_id
+  };
 }
 
 
@@ -523,7 +535,7 @@ function startListeners() {
     .onSnapshot(snap => {
       const msgs = [];
       snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
-      renderGenericChat($('taskChatBox'), msgs);
+      renderGenericChat($('taskChatBox'), msgs, 'deleteTaskChatMsg');
     }));
 }
 
@@ -614,7 +626,10 @@ function renderApprovals(list, q = '') {
     const myDislike = dislikes.includes(user.uid);
     return `
     <div class="card" data-id="${a.id}">
-      <div class="card-title">${escapeHtml(a.author || '')}</div>
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+        <span>${escapeHtml(a.author || '')}</span>
+        <button class="msg-del" title="Delete" onclick="deleteApproval('${a.id}')">✕</button>
+      </div>
       <div class="card-desc">${escapeHtml(a.desc || '')}</div>
       <div class="card-meta">
         <span>${formatTime(a.createdAt)}</span>
@@ -649,7 +664,21 @@ window.toggleReaction = async function(id, type) {
     if (dislikes.includes(user.uid)) dislikes = dislikes.filter(u => u !== user.uid);
     else { dislikes.push(user.uid); likes = likes.filter(u => u !== user.uid); }
   }
+  // Auto-delete when reaches 3 likes
+  if (likes.length >= 3) {
+    await ref.delete();
+    showToast(t().deleted, 'success');
+    return;
+  }
   await ref.update({ likes, dislikes });
+};
+
+window.deleteApproval = async function(id) {
+  if (!confirm(t().confirmDelMsg || 'Delete?')) return;
+  try {
+    await db.collection('approvals').doc(id).delete();
+    showToast(t().deleted, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
 };
 
 window.addComment = async function(id) {
@@ -903,13 +932,26 @@ function renderClientFiles(c) {
   const files = c.files || [];
   const el = $('clientFilesList');
   if (!files.length) { el.innerHTML = `<div class="empty-state"><p>${t().noFile}</p></div>`; return; }
-  el.innerHTML = files.map(f => `
+  el.innerHTML = files.map((f, idx) => `
     <div class="file-item">
       <a href="${f.url}" target="_blank" rel="noopener">📎 ${escapeHtml(f.name)}</a>
       <span style="color:var(--text-muted);font-size:0.8rem">${escapeHtml(f.by||'')}</span>
+      <button class="msg-del" title="Delete" onclick="deleteClientFile(${idx})">✕</button>
     </div>
   `).join('');
 }
+
+window.deleteClientFile = async function(idx) {
+  if (!currentClientId || !confirm(t().confirmDelMsg || 'Delete this file?')) return;
+  const c = allClients.find(x => x.id === currentClientId);
+  if (!c || !c.files || !c.files[idx]) return;
+  const files = [...c.files];
+  files.splice(idx, 1);
+  try {
+    await db.collection('clients').doc(currentClientId).update({ files });
+    showToast(t().deleted, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
+};
 
 let clientChatUnsub = null;
 function loadClientChat(clientId) {
@@ -925,7 +967,7 @@ function loadClientChat(clientId) {
       filterEl.innerHTML = `<button class="member-chip ${!clientMemberFilter?'active':''}" onclick="setClientMemberFilter(null)">${t().allMembers}</button>` +
         members.map(m => `<button class="member-chip ${clientMemberFilter===m?'active':''}" onclick="setClientMemberFilter('${escapeHtml(m)}')">${escapeHtml(m)}</button>`).join('');
       if (clientMemberFilter) msgs = msgs.filter(m => m.author === clientMemberFilter);
-      renderGenericChat($('clientChatBox'), msgs);
+      renderGenericChat($('clientChatBox'), msgs, 'deleteClientChatMsg');
     });
 }
 
@@ -1040,7 +1082,7 @@ function taskCard(tk) {
   const isMine = tk.assigneeUid === user.uid;
   const isOpen = !tk.assigneeUid;
   return `
-    <div class="task-item ${tk.status==='done'?'done':''}">
+    <div class="task-item ${tk.status==='done'?'done':''}" onclick="openTaskDetail('${tk.id}')" style="cursor:pointer">
       <div class="task-item-title">${escapeHtml(tk.title)}</div>
       <div class="task-item-desc">${escapeHtml(tk.desc||'')}</div>
       <div class="card-meta">
@@ -1048,13 +1090,40 @@ function taskCard(tk) {
         ${tk.assignee ? `<span>👤 ${escapeHtml(tk.assignee)}</span>` : ''}
         <span>${formatTime(tk.createdAt)}</span>
       </div>
-      <div class="task-item-actions">
+      <div class="task-item-actions" onclick="event.stopPropagation()">
         ${isOpen ? `<button class="take-btn" onclick="takeTask('${tk.id}')">${t().takeTask}</button>` : ''}
         ${isMine && tk.status !== 'done' ? `<button class="done-btn" onclick="doneTask('${tk.id}')">${t().markDone}</button>` : ''}
         <button class="del-btn" onclick="deleteTask('${tk.id}')">✕</button>
       </div>
     </div>`;
 }
+
+window.openTaskDetail = function(id) {
+  const tk = allTasks.find(t => t.id === id);
+  if (!tk) return;
+  const tr = t();
+  $('taskDetailTitle').textContent = tk.title || '—';
+  $('taskDetailDesc').textContent = tk.desc || '';
+  const metaParts = [];
+  if (tk.clientName) metaParts.push(`📁 ${escapeHtml(tk.clientName)}`);
+  if (tk.assignee) metaParts.push(`👤 ${escapeHtml(tk.assignee)}`);
+  metaParts.push(tk.status === 'done' ? '✅ Done' : '🟡 Open');
+  metaParts.push(formatTime(tk.createdAt));
+  if (tk.createdBy) metaParts.push(`by ${escapeHtml(tk.createdBy)}`);
+  $('taskDetailMeta').innerHTML = metaParts.map(p => `<span>${p}</span>`).join(' · ');
+  const isMine = tk.assigneeUid === user.uid;
+  const isOpen = !tk.assigneeUid;
+  let actions = '';
+  if (isOpen) actions += `<button class="btn-primary" onclick="takeTask('${tk.id}'); closeTaskDetail();">${tr.takeTask}</button>`;
+  if (isMine && tk.status !== 'done') actions += `<button class="btn-accent" onclick="doneTask('${tk.id}'); closeTaskDetail();">${tr.markDone}</button>`;
+  actions += `<button class="btn-danger" onclick="deleteTask('${tk.id}'); closeTaskDetail();">✕ Delete</button>`;
+  $('taskDetailActions').innerHTML = actions;
+  $('taskDetailModal').classList.remove('hidden');
+};
+
+window.closeTaskDetail = function() {
+  $('taskDetailModal').classList.add('hidden');
+};
 
 window.takeTask = async function(id) {
   await db.collection('tasks').doc(id).update({
@@ -1086,6 +1155,8 @@ $('addTaskBtn').addEventListener('click', () => {
   $('taskModal').classList.remove('hidden');
 });
 $('cancelTask').addEventListener('click', () => $('taskModal').classList.add('hidden'));
+$('closeTaskDetail')?.addEventListener('click', closeTaskDetail);
+$('taskDetailModal')?.addEventListener('click', (e) => { if (e.target === $('taskDetailModal')) closeTaskDetail(); });
 $('submitTask').addEventListener('click', async () => {
   const title = $('taskTitleInput').value.trim();
   const desc = $('taskDescInput').value.trim();
@@ -1123,7 +1194,7 @@ $('taskMsgInput').addEventListener('keydown', e => {
 });
 
 // ---------- Generic chat render ----------
-function renderGenericChat(box, msgs) {
+function renderGenericChat(box, msgs, deleteFn) {
   if (!box) return;
   box.innerHTML = '';
   if (!msgs.length) {
@@ -1135,10 +1206,14 @@ function renderGenericChat(box, msgs) {
     const own = m.uid === user.uid;
     const div = document.createElement('div');
     div.className = 'message ' + (own ? 'own' : 'other');
+    const delBtn = deleteFn
+      ? `<button class="msg-del" title="Delete" onclick="${deleteFn}('${m.id}')">✕</button>`
+      : '';
     div.innerHTML = `
       <div class="message-meta">
         <span class="message-author">${own ? t().you : escapeHtml(m.author||'')}</span>
         <span class="message-time">${formatTime(m.createdAt)}</span>
+        ${delBtn}
       </div>
       <div class="message-text">${escapeHtml(m.text)}</div>`;
     frag.appendChild(div);
@@ -1226,6 +1301,22 @@ window.deleteTask = async function(id) {
   if (!confirm(t().confirmDelTask)) return;
   try {
     await db.collection('tasks').doc(id).delete();
+    showToast(t().deleted, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+window.deleteTaskChatMsg = async function(id) {
+  if (!confirm(t().confirmDelMsg)) return;
+  try {
+    await db.collection('taskChat').doc(id).delete();
+    showToast(t().deleted, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+window.deleteClientChatMsg = async function(id) {
+  if (!currentClientId || !confirm(t().confirmDelMsg)) return;
+  try {
+    await db.collection('clientChats').doc(currentClientId).collection('messages').doc(id).delete();
     showToast(t().deleted, 'success');
   } catch (e) { showToast(e.message, 'error'); }
 };
