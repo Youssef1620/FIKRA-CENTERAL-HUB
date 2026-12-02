@@ -1376,3 +1376,315 @@ button.btn-click-ring::after,
     min-height: 460px;
   }
 }
+
+
+/* ===== MOBILE & TOUCH OPTIMIZATIONS (v2.6) ===== */
+.mobile-close-sidebar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --sidebar-w: 270px;
+  }
+
+  html, body {
+    font-size: 14.5px;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent iOS/Android auto-zoom on input focus */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+
+  /* Mobile Drawer Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--sidebar-w) !important;
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+    box-shadow: var(--shadow-lg);
+    z-index: 1050;
+  }
+  html[dir="rtl"] .sidebar {
+    transform: translateX(105%);
+  }
+  .sidebar.open {
+    transform: translateX(0) !important;
+  }
+  .sidebar.open ~ .sidebar-overlay,
+  .sidebar-overlay.active {
+    display: block !important;
+    opacity: 1 !important;
+    z-index: 1040;
+    backdrop-filter: blur(2px);
+  }
+  .sidebar-toggle {
+    display: none !important;
+  }
+  .mobile-close-sidebar {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-hover);
+  }
+  .sidebar-footer {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* Sticky Top Header */
+  .main-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .mobile-menu-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+  .main-header h1 {
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .online-status {
+    padding: 5px 10px;
+    font-size: .78rem;
+    gap: 5px;
+  }
+  .online-dropdown {
+    min-width: 200px;
+    max-width: calc(100vw - 28px);
+  }
+
+  /* Content Area */
+  .content-area {
+    padding: 12px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  /* Toolbars & Search Bars */
+  .toolbar {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .search-bar {
+    min-width: 100%;
+    max-width: 100%;
+    order: -1;
+  }
+  .toolbar > button,
+  .toolbar > .period-tabs {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .period-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .period-tab {
+    flex: 1;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: .82rem;
+  }
+
+  /* Chat Container on Mobile (uses dynamic viewport height dvh) */
+  .chat-container {
+    height: calc(100dvh - 165px);
+    min-height: 360px;
+    border-radius: var(--radius-sm);
+  }
+  .chat-box {
+    padding: 12px;
+    gap: 8px;
+  }
+  .message {
+    max-width: 88%;
+    padding: 9px 12px;
+    font-size: .9rem;
+  }
+  .chat-input {
+    padding: 8px 10px;
+    gap: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .send-btn, .chat-input button {
+    padding: 10px 14px;
+    font-size: .88rem;
+  }
+
+  /* Grids & Cards */
+  .cards-grid,
+  .task-layout,
+  .finance-grid-v2,
+  .terms-editor-meta,
+  .fields {
+    grid-template-columns: 1fr !important;
+  }
+  .finance-summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .fin-sum-card {
+    padding: 12px;
+  }
+  .fin-sum-card.highlight {
+    grid-column: 1 / -1;
+  }
+  .fin-sum-value {
+    font-size: 1.25rem;
+  }
+  .calc-fields {
+    grid-template-columns: 1fr;
+  }
+
+  /* Detail Tabs & Laws Tabs (Horizontal Scrollable) */
+  .detail-header {
+    padding: 12px;
+    gap: 8px;
+  }
+  .detail-header h2 {
+    font-size: 1.05rem;
+    width: 100%;
+    order: 2;
+  }
+  .detail-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 0 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .detail-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .detail-tabs .tab {
+    white-space: nowrap;
+    padding: 10px 12px;
+    font-size: .84rem;
+    flex-shrink: 0;
+  }
+  .detail-body {
+    padding: 12px;
+  }
+
+  /* Task Center */
+  .task-col {
+    min-height: auto;
+    padding: 12px;
+  }
+  .task-list {
+    max-height: 420px;
+  }
+  .client-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-label {
+    white-space: nowrap;
+  }
+  .client-chips {
+    flex-wrap: nowrap;
+  }
+  .client-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* AI Advisor Mobile Layout */
+  .ai-layout {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    min-height: auto !important;
+    gap: 12px;
+  }
+  .ai-chips.scrollable-chips {
+    flex-direction: row;
+    overflow-x: auto;
+    max-height: none;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ai-chip {
+    white-space: nowrap;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ai-chat-panel {
+    height: 68dvh !important;
+    min-height: 400px !important;
+  }
+  .ai-chat-panel .chat-box {
+    padding: 12px;
+  }
+  .ai-real-grids {
+    grid-template-columns: 1fr;
+  }
+
+  /* Bottom Sheet Style Modals & Full-Screen Profile Panel on Mobile */
+  .modal, .edit-modal {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-box {
+    max-width: 100%;
+    max-height: 88dvh;
+    padding: 18px 16px;
+    border-radius: var(--radius-lg) var(--radius-lg) 12px 12px;
+  }
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+  .modal-actions button,
+  .modal-actions a {
+    flex: 1;
+    justify-content: center;
+  }
+  .profile-panel {
+    max-width: 100%;
+    height: 100dvh;
+  }
+
+  /* Login Box */
+  .login-box {
+    padding: 28px 20px;
+  }
+  .login-logo h2 {
+    font-size: 1.45rem;
+  }
+
+  /* Statement rows & Upload row */
+  .statement-row {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .upload-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .upload-rgb-btn {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .finance-summary {
+    grid-template-columns: 1fr;
+  }
+  .main-header h1 {
+    font-size: 1rem;
+  }
+}

@@ -2803,3 +2803,41 @@ document.addEventListener('click', (e) => {
     btn.classList.remove('btn-click-ring');
   }, 650);
 });
+
+
+// ===== MOBILE DRAWER & TOUCH ENHANCEMENTS =====
+$('closeMobileSidebarBtn')?.addEventListener('click', closeMobileSidebar);
+
+const _logoStar = $('logoStarToggle');
+if (_logoStar) {
+  const newLogoStar = _logoStar.cloneNode(true);
+  _logoStar.parentNode.replaceChild(newLogoStar, _logoStar);
+  newLogoStar.addEventListener('click', () => {
+    if (window.innerWidth <= 768) {
+      closeMobileSidebar();
+      return;
+    }
+    const sb = $('sidebar');
+    if (sb.classList.contains('collapsed')) {
+      sb.classList.remove('collapsed');
+    } else {
+      sb.classList.add('collapsed');
+    }
+  });
+}
+
+// Swipe gesture to close mobile sidebar
+let _touchStartX = 0;
+document.addEventListener('touchstart', e => {
+  _touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (window.innerWidth > 768) return;
+  const sb = $('sidebar');
+  if (!sb || !sb.classList.contains('open')) return;
+  const dx = e.changedTouches[0].screenX - _touchStartX;
+  const isRtl = document.documentElement.dir === 'rtl';
+  if ((isRtl && dx > 60) || (!isRtl && dx < -60)) {
+    closeMobileSidebar();
+  }
+}, { passive: true });
