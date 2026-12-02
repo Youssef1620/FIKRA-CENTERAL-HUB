@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body data-theme="light">
+<body data-theme="dark">
 
-    <!-- ========== LOGIN ========== -->
+    <!-- LOGIN -->
     <div id="loginScreen" class="login-screen">
         <div class="login-box">
             <div class="login-logo">
@@ -26,42 +26,41 @@
             <div class="input-group">
                 <input type="password" id="passwordInput" data-i18n-placeholder="passwordPlaceholder" placeholder="كلمة المرور" autocomplete="current-password">
             </div>
-            <button id="loginBtn" data-i18n="loginBtn">تسجيل الدخول</button>
-            <p class="login-hint" data-i18n="loginHint">استخدم اسم المستخدم أو الإيميل الكامل</p>
+            <button type="button" id="loginBtn" class="login-btn">
+                <span class="login-btn-ring" aria-hidden="true"></span>
+                <span class="login-btn-label" data-i18n="loginBtn">تسجيل الدخول</span>
+            </button>
         </div>
     </div>
 
-    <!-- ========== DASHBOARD ========== -->
+    <!-- DASHBOARD -->
     <div id="dashboard" class="dashboard hidden">
         <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
         <aside id="sidebar" class="sidebar">
             <div class="sidebar-header">
-                <div class="logo-wrap">
+                <div class="logo-wrap" id="logoStarToggle" title="فتح / طي القائمة">
                     <span class="logo-icon">✦</span>
                     <span class="logo" data-i18n="appNameShort">Fikra</span>
                 </div>
-                <button id="toggleSidebar" class="icon-btn sidebar-toggle" title="Toggle">☰</button>
+                <button id="toggleSidebar" class="icon-btn sidebar-toggle" title="طي / توسيع القائمة">☰</button>
             </div>
-
             <nav>
                 <ul id="navList">
                     <li data-page="teamChat" class="active" data-icon="💬"><span data-i18n="navTeamChat">دردشة الفريق</span><span class="nav-badge hidden" data-badge="teamChat"></span></li>
                     <li data-page="approvals" data-icon="✅"><span data-i18n="navApprovals">الموافقات</span><span class="nav-badge hidden" data-badge="approvals"></span></li>
                     <li data-page="clientProjects" data-icon="📁"><span data-i18n="navClientProjects">مشاريع العملاء</span><span class="nav-badge hidden" data-badge="clientProjects"></span></li>
                     <li data-page="taskCenter" data-icon="📋"><span data-i18n="navTaskCenter">مركز التاسكات</span><span class="nav-badge hidden" data-badge="taskCenter"></span></li>
+                    <li data-page="finance" data-icon="💰"><span data-i18n="navFinance">المساعد المالي</span></li>
+                    <li data-page="aiAdvisor" data-icon="🤖"><span data-i18n="navAI">مستشار AI</span></li>
+                    <li data-page="laws" data-icon="⚖️"><span data-i18n="navLaws">القوانين والتصويت</span></li>
                     <li data-page="termsEditor" data-icon="📜"><span data-i18n="navTerms">بنود العمل</span></li>
                 </ul>
             </nav>
-
             <div class="sidebar-footer">
                 <div class="footer-actions">
-                    <button id="themeToggle" class="footer-btn" title="Theme">
-                        <span class="theme-icon">🌙</span>
-                    </button>
-                    <button id="langToggle" class="footer-btn" title="Language">
-                        <span data-i18n="langToggle">EN</span>
-                    </button>
+                    <button id="langToggle" class="footer-btn" title="تغيير اللغة"><span data-i18n="langToggle">EN</span></button>
+                    <button id="themeToggle" class="footer-btn" title="تغيير الإضاءة"><span class="theme-icon">🌙</span></button>
                 </div>
                 <div class="user-card" id="userProfileBtn">
                     <div class="user-avatar" id="userAvatar">ي</div>
@@ -70,9 +69,7 @@
                         <span class="user-role" data-i18n="member">عضو</span>
                     </div>
                 </div>
-                <button id="logoutBtn" class="logout-full">
-                    <span data-i18n="logout">تسجيل الخروج</span>
-                </button>
+                <button id="logoutBtn" class="logout-full" title="تسجيل الخروج"><span class="logout-icon">🚪</span><span data-i18n="logout">تسجيل الخروج</span></button>
             </div>
         </aside>
 
@@ -81,8 +78,12 @@
                 <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
                 <h1 id="pageTitle" data-i18n="pageTeamChat">دردشة الفريق</h1>
                 <div class="header-actions">
-                    <div class="online-wrap" id="onlineWrap">
-                        <span id="onlineStatus" class="online-status"><span class="online-dot"></span><span data-i18n="online">متصل</span></span>
+                    <div class="online-wrap">
+                        <span class="online-status" id="onlineStatusBtn">
+                            <span class="online-dot"></span>
+                            <span data-i18n="online">متصل</span>
+                            <span id="onlineCountBadge" class="online-count-pill">0</span>
+                        </span>
                         <div class="online-dropdown" id="onlineDropdown">
                             <div class="online-dropdown-title" data-i18n="onlineNow">متصل الآن</div>
                             <div id="onlineMembersList" class="online-members-list"></div>
@@ -92,21 +93,20 @@
             </header>
 
             <section class="content-area">
-
                 <!-- TEAM CHAT -->
                 <div id="page-teamChat" class="page-section active">
                     <div class="toolbar">
                         <div class="search-bar">
-                            <input type="text" id="chatSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث في السجل...">
-                            <button class="btn-primary" id="chatSearchBtn" data-i18n="searchBtn">بحث</button>
+                            <input type="text" id="chatSearchInput" placeholder="ابحث...">
+                            <button class="btn-primary" id="chatSearchBtn">بحث</button>
                         </div>
-                        <button class="btn-danger" id="clearChatBtn" data-i18n="clearChat">مسح الشات</button>
+                        <button class="btn-danger" id="clearChatBtn">مسح الشات</button>
                     </div>
                     <div class="chat-container">
                         <div class="chat-box" id="chatBox"></div>
                         <div class="chat-input">
-                            <textarea id="messageInput" data-i18n-placeholder="messagePlaceholder" placeholder="اكتب رسالتك..." rows="1"></textarea>
-                            <button class="btn-primary send-btn" id="sendBtn" data-i18n="sendBtn">إرسال</button>
+                            <textarea id="messageInput" placeholder="اكتب رسالتك..." rows="1"></textarea>
+                            <button class="btn-primary send-btn" id="sendBtn">إرسال</button>
                         </div>
                     </div>
                 </div>
@@ -115,12 +115,10 @@
                 <div id="page-approvals" class="page-section">
                     <div class="toolbar">
                         <div class="search-bar">
-                            <input type="text" id="approvalSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث في الموافقات...">
-                            <button class="btn-primary" id="approvalSearchBtn" data-i18n="searchBtn">بحث</button>
+                            <input type="text" id="approvalSearchInput" placeholder="ابحث...">
+                            <button class="btn-primary" id="approvalSearchBtn">بحث</button>
                         </div>
-                        <button class="btn-accent" id="addApprovalBtn">
-                            <span>+</span> <span data-i18n="addApproval">رفع للموافقة</span>
-                        </button>
+                        <button class="btn-accent" id="addApprovalBtn"><span>+</span> رفع للموافقة</button>
                     </div>
                     <div class="cards-grid" id="approvalsList"></div>
                 </div>
@@ -129,51 +127,65 @@
                 <div id="page-clientProjects" class="page-section">
                     <div class="toolbar" id="clientsToolbar">
                         <div class="search-bar">
-                            <input type="text" id="clientSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث في المشاريع...">
-                            <button class="btn-primary" id="clientSearchBtn" data-i18n="searchBtn">بحث</button>
+                            <input type="text" id="clientSearchInput" placeholder="ابحث بالاسم أو الكود (مثل F1024)...">
+                            <button class="btn-primary" id="clientSearchBtn">بحث</button>
                         </div>
-                        <button class="btn-accent" id="addClientBtn">
-                            <span>+</span> <span data-i18n="addClient">عميل جديد</span>
-                        </button>
+                        <button class="btn-ghost" id="toggleClientCodesBtn" title="سجل أكواد العملاء">🔑 سجل الأكواد</button>
+                        <button class="btn-accent" id="addClientBtn"><span>+</span> عميل جديد</button>
                     </div>
+
+                    <!-- Saved Client Codes Ledger -->
+                    <div id="clientCodesLedger" class="codes-ledger-box hidden">
+                        <div class="codes-ledger-header">
+                            <h3>🔑 سجل أكواد العملاء المحفوظة</h3>
+                            <button class="close-btn" onclick="toggleClientCodesLedger()">✕</button>
+                        </div>
+                        <div id="clientCodesList" class="codes-chips-grid"></div>
+                    </div>
+
                     <div class="cards-grid" id="clientsList"></div>
 
                     <div id="clientDetail" class="detail-panel hidden">
                         <div class="detail-header">
-                            <button class="btn-ghost" id="backToClients">← <span data-i18n="back">رجوع</span></button>
+                            <button class="btn-ghost" id="backToClients">← رجوع</button>
                             <h2 id="clientDetailName">—</h2>
                             <span id="clientDetailDeadline" class="deadline-badge"></span>
-                            <button class="btn-accent" id="joinClientBtn" style="display:none">
-                                <span data-i18n="startWork">ابدأ العمل</span>
-                            </button>
-                            <span id="joinedBadge" class="joined-badge hidden" data-i18n="workingOn">شغال عليه</span>
-                            <button class="btn-danger" id="finishClientBtn" style="display:none" data-i18n="finishClient">انتهى</button>
-                            <button class="btn-danger-outline" id="deleteClientBtn" data-i18n="deleteClient">مسح العميل</button>
+                            <button class="btn-accent" id="joinClientBtn" style="display:none">ابدأ العمل</button>
+                            <span id="joinedBadge" class="joined-badge hidden">شغال عليه</span>
+                            <button class="btn-danger" id="finishClientBtn" style="display:none">انتهى</button>
+                            <button class="btn-danger-outline" id="deleteClientBtn">مسح العميل</button>
                         </div>
                         <div class="detail-tabs">
-                            <button class="tab active" data-tab="notes" data-i18n="tabNotes">ملاحظات</button>
-                            <button class="tab" data-tab="files" data-i18n="tabFiles">الملفات</button>
-                            <button class="tab" data-tab="chat" data-i18n="tabChat">شات العميل</button>
+                            <button class="tab active" data-tab="notes">ملاحظات</button>
+                            <button class="tab" data-tab="files">الملفات</button>
+                            <button class="tab" data-tab="chat">شات العميل</button>
+                            <button class="tab" data-tab="tasks">تاسكات العميل</button>
                         </div>
                         <div class="detail-body">
                             <div id="tab-notes" class="tab-content active">
-                                <textarea id="clientNotes" rows="6" data-i18n-placeholder="notesPlaceholder" placeholder="ملاحظات العميل ومتطلباته..."></textarea>
-                                <button class="btn-primary mt-8" id="saveNotesBtn" data-i18n="save">حفظ</button>
+                                <textarea id="clientNotes" rows="6" placeholder="ملاحظات..."></textarea>
+                                <button class="btn-primary mt-8" id="saveNotesBtn">حفظ</button>
                             </div>
                             <div id="tab-files" class="tab-content">
                                 <div class="upload-row">
                                     <input type="file" id="clientFileInput">
-                                    <button class="btn-primary" id="uploadClientFileBtn" data-i18n="upload">رفع ملف</button>
+                                    <button class="upload-rgb-btn" id="uploadClientFileBtn"><span class="upload-icon">📤</span> <span class="upload-label">رفع ملف</span></button>
                                 </div>
                                 <div id="clientFilesList" class="files-list"></div>
                             </div>
                             <div id="tab-chat" class="tab-content">
-                                <div class="member-filter" id="clientMemberFilter"></div>
+                                <div id="clientMemberFilter" class="member-filter"></div>
                                 <div class="chat-box mini" id="clientChatBox"></div>
                                 <div class="chat-input">
-                                    <textarea id="clientMsgInput" rows="1" data-i18n-placeholder="messagePlaceholder" placeholder="اكتب رسالة..."></textarea>
-                                    <button class="btn-primary" id="clientSendBtn" data-i18n="sendBtn">إرسال</button>
+                                    <textarea id="clientMsgInput" rows="1" placeholder="اكتب رسالة..."></textarea>
+                                    <button class="btn-primary" id="clientSendBtn">إرسال</button>
                                 </div>
+                            </div>
+                            <div id="tab-tasks" class="tab-content">
+                                <div class="toolbar">
+                                    <button class="btn-accent" id="addClientSpecificTaskBtn">+ إضافة تاسك لهذا العميل</button>
+                                </div>
+                                <div id="clientSpecificTasksList" class="task-list"></div>
                             </div>
                         </div>
                     </div>
@@ -183,139 +195,300 @@
                 <div id="page-taskCenter" class="page-section">
                     <div class="toolbar">
                         <div class="search-bar">
-                            <input type="text" id="taskSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث في التاسكات...">
-                            <button class="btn-primary" id="taskSearchBtn" data-i18n="searchBtn">بحث</button>
+                            <input type="text" id="taskSearchInput" placeholder="ابحث...">
+                            <button class="btn-primary" id="taskSearchBtn">بحث</button>
                         </div>
-                        <button class="btn-accent" id="addTaskBtn">
-                            <span>+</span> <span data-i18n="addTask">إضافة تاسك</span>
-                        </button>
-                        <button class="btn-danger" id="clearDoneTasksBtn" data-i18n="clearDone">مسح المكتمل</button>
-                        <button class="btn-danger-outline" id="clearAllTasksBtn" data-i18n="clearAllTasks">مسح الكل</button>
+                        <button class="btn-accent" id="addTaskBtn"><span>+</span> إضافة تاسك</button>
+                        <button class="btn-danger" id="clearDoneTasksBtn">مسح المكتمل</button>
                     </div>
-                    <div class="client-filter-bar" id="clientFilterBar">
-                        <span class="filter-label" data-i18n="filterByClient">العملاء اللي شغال عليهم:</span>
+                    <div class="client-filter-bar">
+                        <span class="filter-label">تصفية حسب العميل:</span>
                         <div class="client-chips" id="clientChips"></div>
                     </div>
                     <div class="task-layout">
                         <div class="task-col">
-                            <h3 data-i18n="myTasks">تاسكاتي</h3>
+                            <h3>تاسكاتي</h3>
                             <div id="myTasksList" class="task-list"></div>
                         </div>
                         <div class="task-col">
-                            <h3 data-i18n="allTasks">كل التاسكات</h3>
+                            <h3>كل التاسكات</h3>
                             <div id="allTasksList" class="task-list"></div>
                         </div>
                         <div class="task-col task-chat-col">
-                            <h3 data-i18n="taskChat">شات التاسكات</h3>
+                            <h3>شات التاسكات</h3>
                             <div class="chat-box mini" id="taskChatBox"></div>
                             <div class="chat-input">
-                                <textarea id="taskMsgInput" rows="1" data-i18n-placeholder="messagePlaceholder" placeholder="اكتب رسالة..."></textarea>
-                                <button class="btn-primary" id="taskSendBtn" data-i18n="sendBtn">إرسال</button>
+                                <textarea id="taskMsgInput" rows="1" placeholder="اكتب رسالة..."></textarea>
+                                <button class="btn-primary" id="taskSendBtn">إرسال</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- TERMS EDITOR -->
+                <!-- FINANCE -->
+                <div id="page-finance" class="page-section">
+                    <div class="toolbar">
+                        <p class="terms-hint">آلة حاسبة + سجل دخل ومصاريف، صندوق احتياطي، وتوزيع عادل (مزامنة سحابية)</p>
+                        <div class="period-tabs" id="financePeriodTabs">
+                            <button class="period-tab" data-period="week">أسبوع</button>
+                            <button class="period-tab active" data-period="month">شهر</button>
+                            <button class="period-tab" data-period="year">سنة</button>
+                            <button class="period-tab" data-period="all">الكل</button>
+                        </div>
+                    </div>
+                    <div class="finance-summary" id="financeSummary"></div>
+                    <div class="finance-grid-v2">
+                        <div class="finance-panel calc-panel">
+                            <h3>آلة حاسبة سريعة</h3>
+                            <div class="calc-fields">
+                                <div class="input-group"><label>إجمالي الدخل</label><input type="number" id="calcIncome" placeholder="0"></div>
+                                <div class="input-group"><label>مصاريف الشغل</label><input type="number" id="calcExpenses" placeholder="0"></div>
+                                <div class="input-group"><label>عمولات المنصات</label><input type="number" id="calcCommissions" placeholder="0"></div>
+                                <div class="input-group"><label>ملاحظة / مصدر</label><input type="text" id="calcNote" placeholder="..."></div>
+                            </div>
+                            <div class="calc-result">
+                                <div>صافي الربح: <strong id="calcNet">0</strong></div>
+                                <div>صندوق الاحتياطي: <strong id="calcReserve">0</strong></div>
+                                <div>للتوزيع: <strong id="calcDist">0</strong></div>
+                            </div>
+                            <button class="btn-primary" id="saveCalcEntryBtn">حفظ في السجل</button>
+                        </div>
+                        <div class="finance-panel">
+                            <h3>صندوق الاحتياطي</h3>
+                            <div class="reserve-balance" id="reserveBalanceDisplay">0 💰</div>
+                            <div class="reserve-actions">
+                                <input type="number" id="reserveAmountInput" placeholder="0">
+                                <button class="btn-accent" id="reserveDepositBtn">إيداع</button>
+                                <button class="btn-danger" id="reserveWithdrawBtn">سحب</button>
+                            </div>
+                            <div class="input-group mt-8"><label>نسبة الاقتطاع (%)</label><input type="number" id="reservePctInput" value="10"></div>
+                            <button class="btn-ghost mt-8" id="saveSharesBtn">حفظ النسب والإعدادات</button>
+                            <div id="reserveLedger" class="reserve-ledger"></div>
+                        </div>
+                        <div class="finance-panel shares-panel">
+                            <h3>نسب التوزيع</h3>
+                            <div id="sharesEditor" class="shares-editor"></div>
+                            <p class="shares-hint">المجموع لازم 100٪.</p>
+                            <button type="button" class="btn-primary mt-8" id="distributeMoneyBtn" style="width:100%;justify-content:center;">💸 توزيع المال</button>
+                        </div>
+                        <div class="finance-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+                                <h3 style="margin:0;">كشف توزيع الأرباح</h3>
+                                <span id="payoutStatusBadge" class="payout-status-pill pending">⏳ بانتظار السحب</span>
+                            </div>
+                            <div id="statementsList" class="statements-list"></div>
+                            <button type="button" class="btn-accent mt-8" id="withdrawDistributedBtn" style="width:100%;justify-content:center;margin-top:14px;">✅ سحب مستحقات الأعضاء</button>
+                        </div>
+                        <div class="finance-panel full">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <h3 style="margin:0;">سجل الدخل</h3>
+                                <button class="btn-ghost" id="syncFinanceCloudBtn" title="رفع نسخة احتياطية على Cloudinary">☁️ مزامنة السجل</button>
+                            </div>
+                            <div id="monthsList" class="months-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI ADVISOR -->
+                <div id="page-aiAdvisor" class="page-section">
+                    <div class="toolbar">
+                        <p class="terms-hint">مستشار ذكي يحلل مشاريعك وتاسكاتك ويرد بذكاء (محفوظ محلياً)</p>
+                        <button class="btn-accent" id="aiRefreshBtn">مسح المحادثة</button>
+                    </div>
+                    <div class="ai-layout">
+                        <div class="ai-quick">
+                            <div class="ai-status-card" id="aiStatusCard"></div>
+                            <div>
+                                <h3>أسئلة جاهزة مقترحة</h3>
+                                <div class="ai-chips scrollable-chips" id="aiQuickChips"></div>
+                            </div>
+                            <div class="ai-brief-box">
+                                <h3>من برومبت → تاسكات</h3>
+                                <select id="aiClientSelect" class="task-client-select">
+                                    <option value="">اختر العميل</option>
+                                </select>
+                                <textarea id="aiBriefInput" rows="3" placeholder="اكتب برومبت المشروع أو قائمة المهام..."></textarea>
+                                <button class="btn-accent" id="aiCreateTasksBtn">ولّد تاسكات</button>
+                                <div class="ai-tools-row">
+                                    <label class="media-analyze-btn" id="aiMediaBtnLabel">
+                                        <span class="upload-icon">🖼️</span>
+                                        <span class="upload-label">تحليل صورة / فيديو</span>
+                                        <input type="file" accept="image/*,video/*" multiple style="display:none" onchange="aiAttachMedia(this)">
+                                    </label>
+                                    <button class="btn-ghost" onclick="aiShowRealGridExamples()">📐 أمثلة تقسيمات Grid حقيقية</button>
+                                </div>
+                                <div id="aiMediaPreview" class="ai-media-preview"></div>
+                            </div>
+                        </div>
+                        <div class="ai-chat-panel">
+                            <div class="chat-box" id="aiChatBox"></div>
+                            <div class="chat-input">
+                                <textarea id="aiMsgInput" rows="1" placeholder="اسأل المستشار... (مثال: أهلاً، تحليل المشاريع، تقسيمات جريد...)"></textarea>
+                                <button class="btn-primary" id="aiSendBtn">إرسال</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LAWS & VOTING -->
+                <div id="page-laws" class="page-section">
+                    <div class="toolbar">
+                        <p class="terms-hint">قوانين الفريق — أي قانون جديد أو تعديل يمر على التصويت الجماعي (4/4) وله سجل كامل</p>
+                        <button class="btn-accent" id="proposeLawBtn">+ اقتراح قانون / تعديل</button>
+                    </div>
+                    <div class="detail-tabs laws-tabs" style="margin-bottom:16px;border-radius:var(--radius-sm);">
+                        <button class="tab active" data-ltab="active">القوانين المفعلة</button>
+                        <button class="tab" data-ltab="voting">قيد التصويت والمناقشة <span id="votingCountBadge" class="nav-badge hidden">0</span></button>
+                        <button class="tab" data-ltab="history">سجل القوانين والتعديلات</button>
+                    </div>
+                    <div id="ltab-active" class="laws-tab-content active">
+                        <div id="activeLawsList" class="laws-list"></div>
+                    </div>
+                    <div id="ltab-voting" class="laws-tab-content">
+                        <div id="votingList" class="laws-list"></div>
+                    </div>
+                    <div id="ltab-history" class="laws-tab-content">
+                        <div id="lawsHistoryList" class="laws-list"></div>
+                    </div>
+                </div>
+
+                <!-- TERMS (PORTFOLIO) -->
                 <div id="page-termsEditor" class="page-section">
                     <div class="toolbar">
-                        <p class="terms-hint" data-i18n="termsHint">عدّل البنود هنا — التغييرات تظهر مباشرة في صفحة البورتفوليو</p>
-                        <button class="btn-accent" id="addTermBtn">
-                            <span>+</span> <span data-i18n="addTerm">إضافة بند</span>
-                        </button>
-                        <button class="btn-primary" id="saveTermsBtn" data-i18n="saveTerms">حفظ البنود</button>
+                        <p class="terms-hint">بنود العمل الخاصة بصفحة البورتفوليو (مرتبطة مباشرة بـ Fikra Portfolio)</p>
+                        <button class="btn-accent" id="addTermBtn">+ إضافة بند</button>
+                        <button class="btn-primary" id="saveTermsBtn">حفظ البنود</button>
                     </div>
-
                     <div class="terms-editor-meta">
-                        <div class="input-group">
-                            <label data-i18n="pageTitleAr">عنوان الصفحة (عربي)</label>
+                        <div>
+                            <label>عنوان الصفحة (عربي)</label>
                             <div class="field-with-action">
-                                <input type="text" id="termsPageTitleAr" placeholder="بنود وأساسيات العمل...">
-                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleAr','termsPageTitleEn','ar|en')" title="ترجمة للإنجليزي">EN ↗</button>
+                                <input type="text" id="termsPageTitleAr">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleAr','termsPageTitleEn','ar|en')">EN ↗</button>
                             </div>
                         </div>
-                        <div class="input-group">
-                            <label data-i18n="pageTitleEn">Page Title (EN)</label>
+                        <div>
+                            <label>Page Title (EN)</label>
                             <div class="field-with-action">
-                                <input type="text" id="termsPageTitleEn" placeholder="Terms & Basics...">
-                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleEn','termsPageTitleAr','en|ar')" title="ترجمة للعربي">عر ↗</button>
+                                <input type="text" id="termsPageTitleEn">
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageTitleEn','termsPageTitleAr','en|ar')">عر ↗</button>
                             </div>
                         </div>
-                        <div class="input-group">
-                            <label data-i18n="pageSubAr">العنوان الفرعي (عربي)</label>
+                        <div>
+                            <label>العنوان الفرعي (عربي)</label>
                             <div class="field-with-action">
                                 <input type="text" id="termsPageSubAr">
-                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubAr','termsPageSubEn','ar|en')" title="ترجمة للإنجليزي">EN ↗</button>
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubAr','termsPageSubEn','ar|en')">EN ↗</button>
                             </div>
                         </div>
-                        <div class="input-group">
-                            <label data-i18n="pageSubEn">Subtitle (EN)</label>
+                        <div>
+                            <label>Subtitle (EN)</label>
                             <div class="field-with-action">
                                 <input type="text" id="termsPageSubEn">
-                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubEn','termsPageSubAr','en|ar')" title="ترجمة للعربي">عر ↗</button>
+                                <button type="button" class="btn-translate" onclick="translateField('termsPageSubEn','termsPageSubAr','en|ar')">عر ↗</button>
                             </div>
                         </div>
                     </div>
-
                     <div id="termsEditorList" class="terms-editor-list"></div>
-
-                    <p class="terms-tip">
-                        <strong data-i18n="highlightTip">نصيحة:</strong>
-                        <span data-i18n="highlightTipText">حدّد النص بالماوس ثم استخدم أزرار التنسيق (غامق / هايلايت / خط تحت). زر الترجمة يملأ الحقل المقابل تلقائياً.</span>
-                    </p>
                 </div>
-
             </section>
         </main>
+    </div>
+
+    <!-- PROFILE PANEL -->
+    <div id="profilePanel" class="profile-panel hidden">
+        <div class="profile-header">
+            <button class="close-btn" id="closeProfile">✕</button>
+            <div class="profile-avatar" id="profileAvatar">ي</div>
+            <h2 id="profileName">—</h2>
+        </div>
+        <div class="profile-tabs">
+            <button class="tab active" data-ptab="tasks">تاسكاتي</button>
+            <button class="tab" data-ptab="done">المكتملة</button>
+            <button class="tab" data-ptab="msgs">رسائلي</button>
+        </div>
+        <div class="profile-body">
+            <div id="ptab-tasks" class="tab-content active"></div>
+            <div id="ptab-done" class="tab-content"></div>
+            <div id="ptab-msgs" class="tab-content"></div>
+        </div>
     </div>
 
     <!-- MODALS -->
     <div id="approvalModal" class="modal hidden">
         <div class="modal-box">
-            <h3 data-i18n="addApproval">رفع للموافقة</h3>
-            <textarea id="approvalDesc" rows="3" data-i18n-placeholder="descPlaceholder" placeholder="وصف الملف / الطلب..."></textarea>
+            <h3>رفع للموافقة</h3>
+            <textarea id="approvalDesc" rows="3" placeholder="الوصف..."></textarea>
             <input type="file" id="approvalFileInput" class="file-input">
             <div class="modal-actions">
-                <button class="btn-ghost" id="cancelApproval" data-i18n="cancel">إلغاء</button>
-                <button class="btn-primary" id="submitApproval" data-i18n="submit">إرسال</button>
+                <button class="btn-ghost" id="cancelApproval">إلغاء</button>
+                <button class="btn-primary" id="submitApproval">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPROVAL DETAIL EXPANDED CARD MODAL -->
+    <div id="approvalDetailModal" class="modal hidden">
+        <div class="modal-box rgb-detail-card">
+            <div class="task-detail-header">
+                <h3 id="appDetAuthor">—</h3>
+                <button class="close-btn" onclick="closeApprovalDetail()">✕</button>
+            </div>
+            <div class="task-detail-meta" id="appDetMeta"></div>
+            <div class="task-detail-desc" id="appDetDesc"></div>
+            <div id="appDetFile" style="margin-bottom:14px;"></div>
+            
+            <div class="likes-breakdown-box">
+                <div class="reaction-bar" id="appDetReactions" style="margin-top:0;padding-top:0;border:none;"></div>
+                <div id="appDetLikersList" class="likers-pills"></div>
+            </div>
+
+            <div class="comments-section">
+                <h4 style="font-size:0.9rem;margin-bottom:10px;color:var(--text);">التعليقات والمناقشة</h4>
+                <div id="appDetCommentsList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="comment-input-row">
+                    <input type="text" id="appDetNewComment" placeholder="اكتب تعليقك هنا...">
+                    <button id="appDetAddCommentBtn">تعليق</button>
+                </div>
             </div>
         </div>
     </div>
 
     <div id="clientModal" class="modal hidden">
         <div class="modal-box">
-            <h3 data-i18n="addClient">عميل جديد</h3>
-            <input type="text" id="clientNameInput" data-i18n-placeholder="clientNamePlaceholder" placeholder="اسم العميل">
-            <label class="field-label" data-i18n="deadline">تاريخ التسليم</label>
+            <h3>عميل جديد</h3>
+            <input type="text" id="clientNameInput" placeholder="اسم العميل">
+            <label class="field-label">كود المشروع (تلقائي بصيغة F + أرقام، أو عدّله)</label>
+            <input type="text" id="clientCodeInput" placeholder="F1042">
+            <label class="field-label">سعر الطلب</label>
+            <input type="number" id="clientPriceInput" placeholder="0">
+            <label class="field-label">تاريخ التسليم</label>
             <input type="date" id="clientDeadlineInput">
             <div class="modal-actions">
-                <button class="btn-ghost" id="cancelClient" data-i18n="cancel">إلغاء</button>
-                <button class="btn-primary" id="submitClient" data-i18n="submit">إضافة</button>
+                <button class="btn-ghost" id="cancelClient">إلغاء</button>
+                <button class="btn-primary" id="submitClient">إضافة</button>
             </div>
         </div>
     </div>
 
     <div id="taskModal" class="modal hidden">
         <div class="modal-box">
-            <h3 data-i18n="addTask">إضافة تاسك</h3>
-            <input type="text" id="taskTitleInput" data-i18n-placeholder="taskTitlePlaceholder" placeholder="عنوان التاسك">
-            <textarea id="taskDescInput" rows="3" data-i18n-placeholder="descPlaceholder" placeholder="الوصف..."></textarea>
-            <label class="field-label" data-i18n="selectClient">اختر العميل</label>
-            <select id="taskClientSelect" class="task-client-select">
-                <option value="" data-i18n="noClient">— بدون عميل —</option>
-            </select>
+            <h3>إضافة تاسك</h3>
+            <input type="text" id="taskTitleInput" placeholder="عنوان التاسك">
+            <textarea id="taskDescInput" rows="2" placeholder="الوصف..."></textarea>
+            <select id="taskClientSelect" class="task-client-select"></select>
             <div class="modal-actions">
-                <button class="btn-ghost" id="cancelTask" data-i18n="cancel">إلغاء</button>
-                <button class="btn-primary" id="submitTask" data-i18n="submit">إضافة</button>
+                <button class="btn-ghost" id="cancelTask">إلغاء</button>
+                <button class="btn-primary" id="submitTask">إضافة</button>
             </div>
         </div>
     </div>
 
     <div id="taskDetailModal" class="modal hidden">
-        <div class="modal-box task-detail-box">
+        <div class="modal-box task-detail-box rgb-detail-card">
             <div class="task-detail-header">
                 <h3 id="taskDetailTitle">—</h3>
-                <button class="btn-ghost close-btn" id="closeTaskDetail">✕</button>
+                <button class="close-btn" id="closeTaskDetail">✕</button>
             </div>
             <div class="task-detail-meta" id="taskDetailMeta"></div>
             <div class="task-detail-desc" id="taskDetailDesc"></div>
@@ -323,22 +496,71 @@
         </div>
     </div>
 
-    <!-- Profile Panel -->
-    <div id="profilePanel" class="profile-panel hidden">
-        <div class="profile-header">
-            <button class="btn-ghost close-btn" id="closeProfile">✕</button>
-            <div class="profile-avatar" id="profileAvatar">ي</div>
-            <h2 id="profileName">—</h2>
+    <!-- LAW PROPOSAL MODAL -->
+    <div id="lawModal" class="modal hidden">
+        <div class="modal-box">
+            <h3>اقتراح قانون أو تعديل</h3>
+            <label class="field-label">النوع</label>
+            <select id="lawTypeSelect">
+                <option value="new">قانون جديد</option>
+                <option value="edit">تعديل قانون موجود</option>
+            </select>
+            <div id="editLawSelectWrap" class="hidden">
+                <label class="field-label">اختر القانون المراد تعديله</label>
+                <select id="editLawSelect"></select>
+            </div>
+            <label class="field-label">عنوان القانون / البند</label>
+            <input type="text" id="lawTitleInput" placeholder="عنوان واضح...">
+            <label class="field-label">نص القانون بالتفصيل</label>
+            <textarea id="lawBodyInput" rows="4" placeholder="اكتب نص القانون..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-ghost" id="cancelLaw">إلغاء</button>
+                <button class="btn-primary" id="submitLaw">طرح للتصويت</button>
+            </div>
         </div>
-        <div class="profile-tabs">
-            <button class="tab active" data-ptab="tasks" data-i18n="myTasks">تاسكاتي</button>
-            <button class="tab" data-ptab="done" data-i18n="completedTasks">التاسكات المكتملة</button>
-            <button class="tab" data-ptab="msgs" data-i18n="messageLog">سجل الرسائل</button>
+    </div>
+
+    <!-- VOTE MODAL -->
+    <div id="voteModal" class="modal hidden">
+        <div class="modal-box">
+            <h3>التصويت على المقترح</h3>
+            <div id="voteProposalTitle" class="vote-title"></div>
+            <div class="vote-actions-row">
+                <button class="btn-accent" id="voteApproveBtn">✅ موافق</button>
+                <button class="btn-danger" id="voteRejectBtn">❌ معترض (للمناقشة والتعديل)</button>
+            </div>
+            <textarea id="voteReasonInput" rows="2" placeholder="اكتب ملاحظتك أو سبب الاعتراض للمناقشة..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-ghost" id="cancelVote">إلغاء</button>
+            </div>
         </div>
-        <div class="profile-body">
-            <div id="ptab-tasks" class="tab-content active"></div>
-            <div id="ptab-done" class="tab-content"></div>
-            <div id="ptab-msgs" class="tab-content"></div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="edit-modal hidden">
+        <div class="modal-box rgb-detail-card">
+            <h3 id="editModalTitle">✎ تعديل</h3>
+            <textarea id="editModalInput" rows="4"></textarea>
+            <div class="modal-actions">
+                <button class="btn-ghost" onclick="closeEditModal()">إلغاء</button>
+                <button class="btn-save-edit" onclick="saveEditModal()">حفظ التعديل</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- GRID PREVIEW LIGHTBOX -->
+    <div id="gridPreviewModal" class="modal hidden" onclick="if(event.target===this) closeGridPreview()">
+        <div class="modal-box rgb-detail-card" style="max-width:780px;">
+            <div class="task-detail-header">
+                <h3 id="gridLightboxTitle">معاينة تقسيمة Grid</h3>
+                <button class="close-btn" onclick="closeGridPreview()">✕</button>
+            </div>
+            <p id="gridLightboxDesc" style="color:var(--text-soft);font-size:.9rem;margin-bottom:12px;"></p>
+            <img id="gridLightboxImg" src="" alt="Grid Preview" style="width:100%;border-radius:10px;border:1px solid var(--border-strong);max-height:440px;object-fit:cover;">
+            <div class="modal-actions">
+                <a id="gridLightboxOpenLink" href="#" target="_blank" rel="noopener" class="btn-ghost">🔗 فتح الصورة الأصلية</a>
+                <button type="button" class="btn-primary" onclick="closeGridPreview()">تم</button>
+            </div>
         </div>
     </div>
 
